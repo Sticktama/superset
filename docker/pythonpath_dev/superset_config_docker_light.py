@@ -24,6 +24,12 @@ from superset_config import *  # noqa: F403
 # Override caching to use simple in-memory cache instead of Redis
 RESULTS_BACKEND = FileSystemCache("/app/superset_home/sqllab")
 
+# enable screenshots
+FEATURE_FLAGS = {
+    "THUMBNAILS": True,
+    "ENABLE_DASHBOARD_SCREENSHOT_ENDPOINTS": True,
+}
+
 CACHE_CONFIG = {
     "CACHE_TYPE": "SimpleCache",
     "CACHE_DEFAULT_TIMEOUT": 300,

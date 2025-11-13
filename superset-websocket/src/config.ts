@@ -82,6 +82,7 @@ function defaultConfig(): ConfigType {
       ssl: false,
       validateHostname: true,
     },
+
   };
 }
 
@@ -128,7 +129,6 @@ function applyEnvOverrides(config: ConfigType): ConfigType {
     REDIS_SSL: val => (config.redis.ssl = toBoolean(val)),
     STATSD_HOST: val => (config.statsd.host = val),
     STATSD_PORT: val => (config.statsd.port = toNumber(val)),
-    STATSD_GLOBAL_TAGS: val => (config.statsd.globalTags = toStringArray(val)),
   };
 
   Object.entries(envVarConfigSetter).forEach(([envVar, set]) => {

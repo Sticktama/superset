@@ -169,7 +169,7 @@ describe('server', () => {
     test('it builds a valid Redis URL with a password', () => {
       expect(
         server.buildRedisOpts({
-          port: 6380,
+          port: 6379,
           host: 'redis.local',
           username: 'cool-user',
           password: 'foo',
@@ -181,7 +181,7 @@ describe('server', () => {
         db: 1,
         host: 'redis.local',
         password: 'foo',
-        port: 6380,
+        port: 6379,
         username: 'cool-user',
       });
     });

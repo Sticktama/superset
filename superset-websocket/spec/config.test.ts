@@ -36,7 +36,7 @@ test('buildConfig() builds configuration and applies env var overrides', () => {
 
   process.env.JWT_SECRET = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
   process.env.REDIS_HOST = '10.10.10.10';
-  process.env.REDIS_PORT = '6380';
+  process.env.REDIS_PORT = '6379';
   process.env.REDIS_PASSWORD = 'admin';
   process.env.REDIS_DB = '4';
   process.env.REDIS_SSL = 'true';

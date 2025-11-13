@@ -33,6 +33,7 @@ import humanize
 import numpy as np
 import pandas as pd
 import pytz
+import sqlglot
 import sqlalchemy as sa
 import yaml
 from flask import g
@@ -827,6 +828,8 @@ class ExploreMixin:  # pylint: disable=too-many-public-methods
         if template_processor and expression:
             expression = template_processor.process_template(expression)
         if expression:
+            if self._should_quote_identifier(expression):
+                expression = self.database.quote_identifier(expression)
             expression = validate_adhoc_subquery(
                 expression,
                 self.database,
@@ -839,6 +842,28 @@ class ExploreMixin:  # pylint: disable=too-many-public-methods
             except QueryClauseValidationException as ex:
                 raise QueryObjectValidationError(ex.message) from ex
         return expression
+
+    def _should_quote_identifier(self, expr: str) -> bool:
+        """
+        Determine if an expression should be quoted because it's an
+        identifier with spaces.
+        Uses SQLGlot parsing to detect if the expression gets misinterpreted as an alias
+        when it should be treated as a single identifier.
+        """
+        if " " not in expr:
+            return False
+        try:
+            parsed = sqlglot.parse_one(expr)
+            # If SQLGlot interprets it as an alias (column AS alias), we should quote it
+            # because it was meant to be a single column name with spaces
+            alias = parsed.find(sqlglot.expressions.Alias)
+            if alias:
+                # Check if this looks like an unintended alias parsing
+                # (i.e., no explicit AS keyword in the original expression)
+                return "AS" not in expr.upper()
+            return False
+        except (sqlglot.errors.ParseError, AttributeError):
+            return False
 
     def make_sqla_column_compatible(
         self, sqla_col: ColumnElement, label: Optional[str] = None
